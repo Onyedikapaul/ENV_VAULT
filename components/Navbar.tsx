@@ -10,6 +10,7 @@ import {
   Settings,
   LogOut,
 } from "lucide-react";
+import Image from "next/image";
 
 interface Session {
   userId: string;
@@ -54,7 +55,17 @@ export default function Navbar() {
   return (
     <nav className="border-b border-neutral-800 px-6 py-4">
       <div className="max-w-3xl mx-auto flex items-center justify-between">
-        <Link href="/" className="font-semibold text-neutral-100">
+        <Link
+          href="/"
+          className="flex items-center gap-2 font-semibold text-neutral-100"
+        >
+          <Image
+            src="/logo.png"
+            alt="Env Vault"
+            width={60}
+            height={60}
+            className="w-10 h-10 object-contain"
+          />
           Env Vault
         </Link>
         <div className="flex items-center gap-4 text-sm">
