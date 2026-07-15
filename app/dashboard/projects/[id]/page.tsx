@@ -43,6 +43,16 @@ function parseEnvBlob(text: string) {
     .filter((r): r is { name: string; value: string } => r !== null);
 }
 
+// "2025-12-01" -> "December 2025". Falls back to the project's createdAt
+// date if no projectDate was set.
+function formatProjectDate(project: Project) {
+  const raw = project.projectDate || project.createdAt;
+  if (!raw) return "";
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
 export default function ManageProjectPage({
   params,
 }: {
@@ -73,6 +83,7 @@ export default function ManageProjectPage({
   const [bulkText, setBulkText] = useState("");
   const [importing, setImporting] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
+  const [editProjectDate, setEditProjectDate] = useState("");
 
   // No synchronous setState here - `loading` already starts true,
   // and everything below only runs after the `await fetch` resolves.
@@ -185,6 +196,7 @@ export default function ManageProjectPage({
     if (!project) return;
     setEditName(project.name);
     setEditDescription(project.description || "");
+    setEditProjectDate(project.projectDate || "");
     setEditing(true);
   }
 
@@ -195,7 +207,11 @@ export default function ManageProjectPage({
     await fetch(`/api/projects/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: editName, description: editDescription }),
+      body: JSON.stringify({
+        name: editName,
+        description: editDescription,
+        projectDate: editProjectDate,
+      }),
     });
     setSavingEdit(false);
     setEditing(false);
@@ -271,6 +287,19 @@ export default function ManageProjectPage({
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
               />
+
+              <div>
+                <label className="text-xs text-neutral-500">
+                  When was this actually built?
+                </label>
+
+                <input
+                  type="date"
+                  className="w-full mt-1 bg-neutral-900 border border-neutral-800 rounded-md px-3 py-1.5 text-sm outline-none focus:border-neutral-600 scheme-dark"
+                  value={editProjectDate}
+                  onChange={(e) => setEditProjectDate(e.target.value)}
+                />
+              </div>
               <div className="flex gap-2">
                 <button
                   disabled={savingEdit}
@@ -315,6 +344,11 @@ export default function ManageProjectPage({
         </div>
         {!editing && project.description && (
           <p className="text-neutral-400 text-sm mb-2">{project.description}</p>
+        )}
+        {!editing && (
+          <p className="text-neutral-600 text-xs mb-2">
+            {formatProjectDate(project)}
+          </p>
         )}
         {project.isPublic && (
           <button

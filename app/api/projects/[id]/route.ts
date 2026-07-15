@@ -72,6 +72,8 @@ export async function PATCH(
   if (typeof body.description === "string")
     update.description = body.description.trim();
   if (typeof body.notes === "string") update.notes = body.notes;
+  if (typeof body.projectDate === "string")
+    update.projectDate = body.projectDate.trim();
 
   await db
     .collection("projects")
