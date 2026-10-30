@@ -80,8 +80,12 @@ export default function DashboardPage() {
     const q = query.trim().toLowerCase();
     if (!q) return projects;
     return projects.filter((p) => {
+      // const haystack =
+      //   `${p.name} ${p.description || ""} ${formatProjectDate(p)}`.toLowerCase();
+      // return haystack.includes(q);
+
       const haystack =
-        `${p.name} ${p.description || ""} ${formatProjectDate(p)}`.toLowerCase();
+        `${p.name} ${p.description || ""} ${p.domain || ""} ${formatProjectDate(p)}`.toLowerCase();
       return haystack.includes(q);
     });
   }, [projects, query]);
@@ -139,7 +143,7 @@ export default function DashboardPage() {
           />
           <input
             className="w-full bg-neutral-900 border border-neutral-800 rounded-md pl-9 pr-3 py-2 text-sm outline-none focus:border-neutral-600"
-            placeholder='Search by name, or a month like "February" or a year like "2025"'
+            placeholder='Search by name, domain, or a month like "February" or a year like "2025"'
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
